@@ -1,0 +1,716 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>الأربعة المتتالية - Made by Kareem</title>
+  <style>
+    :root {
+      --bg-dark: #090d16;
+      --bg-panel: #111827;
+      --board-bg: #1e293b;
+      --board-border: #334155;
+      --p1-color: #ff2a6d;
+      --p1-glow: rgba(255, 42, 109, 0.6);
+      --p2-color: #05d9e8;
+      --p2-glow: rgba(5, 217, 232, 0.6);
+      --text-main: #f8fafc;
+      --text-muted: #94a3b8;
+      --accent: #a855f7;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      user-select: none;
+      -webkit-tap-highlight-color: transparent;
+      font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+    }
+
+    body {
+      background-color: var(--bg-dark);
+      background-image: 
+        radial-gradient(circle at 15% 15%, rgba(255, 42, 109, 0.08), transparent 40%),
+        radial-gradient(circle at 85% 85%, rgba(5, 217, 232, 0.08), transparent 40%);
+      color: var(--text-main);
+      min-height: 100dvh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: space-between;
+      padding: 14px 12px;
+      overflow-x: hidden;
+    }
+
+    /* Header & Branding */
+    header {
+      text-align: center;
+      width: 100%;
+      max-width: 540px;
+    }
+
+    h1 {
+      font-size: clamp(1.4rem, 4.5vw, 2rem);
+      font-weight: 800;
+      letter-spacing: 0.5px;
+      background: linear-gradient(90deg, var(--p1-color), #c084fc, var(--p2-color));
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      margin-bottom: 4px;
+    }
+
+    .credit-badge {
+      display: inline-block;
+      font-size: 0.85rem;
+      font-weight: 700;
+      letter-spacing: 1.2px;
+      color: #e2e8f0;
+      background: rgba(168, 85, 247, 0.15);
+      border: 1px solid rgba(168, 85, 247, 0.4);
+      padding: 3px 12px;
+      border-radius: 999px;
+      direction: ltr;
+      box-shadow: 0 0 12px rgba(168, 85, 247, 0.25);
+    }
+
+    /* Controls & Scoreboard */
+    .top-bar {
+      width: 100%;
+      max-width: 540px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      margin: 10px 0;
+    }
+
+    .mode-controls {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      background: var(--bg-panel);
+      padding: 6px;
+      border-radius: 14px;
+      border: 1px solid var(--board-border);
+    }
+
+    .mode-btn {
+      flex: 1;
+      padding: 8px 10px;
+      border: none;
+      border-radius: 10px;
+      background: transparent;
+      color: var(--text-muted);
+      font-weight: 700;
+      font-size: 0.9rem;
+      cursor: pointer;
+      transition: all 0.25s ease;
+    }
+
+    .mode-btn.active {
+      background: linear-gradient(135deg, #6366f1, #a855f7);
+      color: #fff;
+      box-shadow: 0 4px 12px rgba(168, 85, 247, 0.35);
+    }
+
+    .icon-btn {
+      padding: 8px 12px;
+      border: 1px solid var(--board-border);
+      border-radius: 10px;
+      background: #1e293b;
+      color: var(--text-main);
+      font-size: 1rem;
+      cursor: pointer;
+      transition: transform 0.15s ease, background 0.2s;
+    }
+
+    .icon-btn:active {
+      transform: scale(0.93);
+    }
+
+    /* Scoreboard */
+    .scoreboard {
+      display: grid;
+      grid-template-columns: 1fr auto 1fr;
+      align-items: center;
+      gap: 10px;
+      background: var(--bg-panel);
+      padding: 10px 14px;
+      border-radius: 16px;
+      border: 1px solid var(--board-border);
+    }
+
+    .player-card {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 8px 12px;
+      border-radius: 12px;
+      background: rgba(15, 23, 42, 0.6);
+      border: 2px solid transparent;
+      transition: all 0.3s ease;
+    }
+
+    .player-card.p1.active-turn {
+      border-color: var(--p1-color);
+      box-shadow: 0 0 15px var(--p1-glow);
+    }
+
+    .player-card.p2.active-turn {
+      border-color: var(--p2-color);
+      box-shadow: 0 0 15px var(--p2-glow);
+    }
+
+    .player-info {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-weight: 700;
+      font-size: 0.92rem;
+    }
+
+    .dot {
+      width: 14px;
+      height: 14px;
+      border-radius: 50%;
+      flex-shrink: 0;
+    }
+
+    .dot.p1 {
+      background: var(--p1-color);
+      box-shadow: 0 0 8px var(--p1-color);
+    }
+
+    .dot.p2 {
+      background: var(--p2-color);
+      box-shadow: 0 0 8px var(--p2-color);
+    }
+
+    .score-num {
+      font-size: 1.25rem;
+      font-weight: 900;
+    }
+
+    .status-banner {
+      text-align: center;
+      font-size: 0.95rem;
+      font-weight: 700;
+      padding: 6px 12px;
+      border-radius: 10px;
+      background: rgba(30, 41, 59, 0.7);
+      color: #e2e8f0;
+      min-height: 36px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    /* Game Board */
+    .board-wrapper {
+      width: 100%;
+      max-width: 520px;
+      aspect-ratio: 7 / 6;
+      background: var(--board-bg);
+      padding: clamp(8px, 2vw, 14px);
+      border-radius: 20px;
+      border: 2px solid var(--board-border);
+      box-shadow: 
+        0 20px 45px rgba(0, 0, 0, 0.6),
+        inset 0 0 20px rgba(0, 0, 0, 0.4);
+      position: relative;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .board-grid {
+      width: 100%;
+      height: 100%;
+      display: grid;
+      grid-template-columns: repeat(7, 1fr);
+      grid-template-rows: repeat(6, 1fr);
+      gap: clamp(6px, 1.6vw, 10px);
+    }
+
+    .cell {
+      background: var(--bg-dark);
+      border-radius: 50%;
+      position: relative;
+      cursor: pointer;
+      box-shadow: inset 0 4px 8px rgba(0, 0, 0, 0.75);
+      overflow: hidden;
+      transition: transform 0.15s ease;
+    }
+
+    .cell:hover {
+      box-shadow: inset 0 4px 8px rgba(0, 0, 0, 0.75), 0 0 8px rgba(255, 255, 255, 0.15);
+    }
+
+    .disc {
+      width: 100%;
+      height: 100%;
+      border-radius: 50%;
+      position: absolute;
+      top: 0;
+      left: 0;
+      transform: translateY(-600%);
+      animation: dropDisc 0.45s cubic-bezier(0.25, 1.35, 0.5, 1) forwards;
+    }
+
+    .disc.p1 {
+      background: radial-gradient(circle at 30% 30%, #ff7aa2, var(--p1-color) 65%, #990033);
+      box-shadow: 0 0 14px var(--p1-glow);
+    }
+
+    .disc.p2 {
+      background: radial-gradient(circle at 30% 30%, #80f5ff, var(--p2-color) 65%, #006677);
+      box-shadow: 0 0 14px var(--p2-glow);
+    }
+
+    .disc.win-highlight {
+      animation: pulseWin 0.8s infinite alternate;
+      border: 3px solid #ffffff;
+      z-index: 2;
+    }
+
+    @keyframes dropDisc {
+      0% {
+        transform: translateY(-550%);
+      }
+      75% {
+        transform: translateY(4%);
+      }
+      90% {
+        transform: translateY(-4%);
+      }
+      100% {
+        transform: translateY(0);
+      }
+    }
+
+    @keyframes pulseWin {
+      from {
+        transform: scale(0.95);
+        box-shadow: 0 0 10px #fff, 0 0 20px #fde047;
+      }
+      to {
+        transform: scale(1.06);
+        box-shadow: 0 0 18px #fff, 0 0 32px #fde047;
+      }
+    }
+
+    /* Footer Buttons */
+    .bottom-actions {
+      width: 100%;
+      max-width: 540px;
+      display: flex;
+      gap: 10px;
+      margin-top: 10px;
+    }
+
+    .action-btn {
+      flex: 1;
+      padding: 12px;
+      border-radius: 12px;
+      border: none;
+      font-weight: 800;
+      font-size: 0.95rem;
+      cursor: pointer;
+      transition: transform 0.15s ease, opacity 0.2s;
+    }
+
+    .action-btn:active {
+      transform: scale(0.96);
+    }
+
+    .btn-new-round {
+      background: linear-gradient(135deg, #10b981, #059669);
+      color: white;
+      box-shadow: 0 4px 14px rgba(16, 185, 129, 0.35);
+    }
+
+    .btn-reset-score {
+      background: #1e293b;
+      color: #cbd5e1;
+      border: 1px solid var(--board-border);
+    }
+
+    footer {
+      margin-top: 8px;
+      font-size: 0.8rem;
+      color: var(--text-muted);
+      direction: ltr;
+      text-align: center;
+      font-weight: 600;
+    }
+  </style>
+</head>
+<body>
+
+  <header>
+    <h1>الأربعة المتتالية</h1>
+    <div class="credit-badge">Made by Kareem</div>
+  </header>
+
+  <div class="top-bar">
+    <div class="mode-controls">
+      <button class="mode-btn active" id="btnBot" onclick="setMode('bot')">ضد البوت الذكي 🤖</button>
+      <button class="mode-btn" id="btnPvP" onclick="setMode('pvp')">لاعبان (محلي) 👥</button>
+      <button class="icon-btn" id="btnSound" onclick="toggleSound()" title="الصوت">🔊</button>
+    </div>
+
+    <div class="scoreboard">
+      <div class="player-card p1 active-turn" id="cardP1">
+        <div class="player-info">
+          <span class="dot p1"></span>
+          <span id="nameP1">أنت</span>
+        </div>
+        <span class="score-num" id="scoreP1">0</span>
+      </div>
+
+      <div style="font-weight: 900; color: var(--text-muted); font-size: 0.9rem;">VS</div>
+
+      <div class="player-card p2" id="cardP2">
+        <div class="player-info">
+          <span class="dot p2"></span>
+          <span id="nameP2">البوت</span>
+        </div>
+        <span class="score-num" id="scoreP2">0</span>
+      </div>
+    </div>
+
+    <div class="status-banner" id="statusText">دورك الآن! اختر عموداً لإسقاط القطعة</div>
+  </div>
+
+  <div class="board-wrapper">
+    <div class="board-grid" id="boardGrid"></div>
+  </div>
+
+  <div class="bottom-actions">
+    <button class="action-btn btn-new-round" onclick="resetRound()">جولة جديدة 🔄</button>
+    <button class="action-btn btn-reset-score" onclick="resetAll()">تصفير النقاط 🗑️</button>
+  </div>
+
+  <footer>Made by Kareem • Connect Four Edition</footer>
+
+  <script>
+    const ROWS = 6;
+    const COLS = 7;
+    const EMPTY = 0;
+    const P1 = 1;
+    const P2 = 2;
+
+    let board = [];
+    let currentPlayer = P1;
+    let gameOver = false;
+    let gameMode = 'bot'; // 'bot' or 'pvp'
+    let scores = { 1: 0, 2: 0 };
+    let soundEnabled = true;
+    let isBotThinking = false;
+
+    const boardGrid = document.getElementById('boardGrid');
+    const statusText = document.getElementById('statusText');
+    const cardP1 = document.getElementById('cardP1');
+    const cardP2 = document.getElementById('cardP2');
+    const nameP1 = document.getElementById('nameP1');
+    const nameP2 = document.getElementById('nameP2');
+    const scoreP1 = document.getElementById('scoreP1');
+    const scoreP2 = document.getElementById('scoreP2');
+
+    // Web Audio API Sound Effects
+    const AudioCtx = window.AudioContext || window.webkitAudioContext;
+    let audioCtx = null;
+
+    function playSound(type) {
+      if (!soundEnabled) return;
+      if (!audioCtx) audioCtx = new AudioCtx();
+      if (audioCtx.state === 'suspended') audioCtx.resume();
+
+      const osc = audioCtx.createOscillator();
+      const gain = audioCtx.createGain();
+      osc.connect(gain);
+      gain.connect(audioCtx.destination);
+
+      const now = audioCtx.currentTime;
+      if (type === 'drop') {
+        osc.type = 'sine';
+        osc.frequency.setValueAtTime(320, now);
+        osc.frequency.exponentialRampToValueAtTime(140, now + 0.14);
+        gain.gain.setValueAtTime(0.25, now);
+        gain.gain.exponentialRampToValueAtTime(0.01, now + 0.15);
+        osc.start(now);
+        osc.stop(now + 0.15);
+      } else if (type === 'win') {
+        osc.type = 'triangle';
+        osc.frequency.setValueAtTime(440, now);
+        osc.frequency.setValueAtTime(554.37, now + 0.12);
+        osc.frequency.setValueAtTime(659.25, now + 0.24);
+        osc.frequency.setValueAtTime(880, now + 0.36);
+        gain.gain.setValueAtTime(0.3, now);
+        gain.gain.exponentialRampToValueAtTime(0.01, now + 0.6);
+        osc.start(now);
+        osc.stop(now + 0.6);
+      } else if (type === 'draw') {
+        osc.type = 'sawtooth';
+        osc.frequency.setValueAtTime(220, now);
+        osc.frequency.linearRampToValueAtTime(160, now + 0.3);
+        gain.gain.setValueAtTime(0.2, now);
+        gain.gain.exponentialRampToValueAtTime(0.01, now + 0.32);
+        osc.start(now);
+        osc.stop(now + 0.32);
+      }
+    }
+
+    function toggleSound() {
+      soundEnabled = !soundEnabled;
+      document.getElementById('btnSound').textContent = soundEnabled ? '🔊' : '🔇';
+    }
+
+    function setMode(mode) {
+      gameMode = mode;
+      document.getElementById('btnBot').classList.toggle('active', mode === 'bot');
+      document.getElementById('btnPvP').classList.toggle('active', mode === 'pvp');
+      nameP1.textContent = mode === 'bot' ? 'أنت' : 'اللاعب 1';
+      nameP2.textContent = mode === 'bot' ? 'البوت' : 'اللاعب 2';
+      resetAll();
+    }
+
+    function initBoard() {
+      board = Array.from({ length: ROWS }, () => Array(COLS).fill(EMPTY));
+      boardGrid.innerHTML = '';
+      for (let r = 0; r < ROWS; r++) {
+        for (let c = 0; c < COLS; c++) {
+          const cell = document.createElement('div');
+          cell.className = 'cell';
+          cell.dataset.row = r;
+          cell.dataset.col = c;
+          cell.addEventListener('click', () => handleColumnClick(c));
+          boardGrid.appendChild(cell);
+        }
+      }
+    }
+
+    function handleColumnClick(col) {
+      if (gameOver || isBotThinking) return;
+      if (gameMode === 'bot' && currentPlayer === P2) return;
+
+      const row = getAvailableRow(board, col);
+      if (row === -1) return;
+
+      makeMove(row, col, currentPlayer);
+
+      if (!gameOver && gameMode === 'bot' && currentPlayer === P2) {
+        isBotThinking = true;
+        statusText.textContent = 'البوت يفكر... 🤖';
+        setTimeout(() => {
+          const bestCol = getBestMoveMinimax();
+          const botRow = getAvailableRow(board, bestCol);
+          if (botRow !== -1) {
+            makeMove(botRow, bestCol, P2);
+          }
+          isBotThinking = false;
+        }, 420);
+      }
+    }
+
+    function getAvailableRow(b, col) {
+      for (let r = ROWS - 1; r >= 0; r--) {
+        if (b[r][col] === EMPTY) return r;
+      }
+      return -1;
+    }
+
+    function makeMove(row, col, player) {
+      board[row][col] = player;
+      renderDisc(row, col, player);
+      playSound('drop');
+
+      const winCells = checkWin(board, player);
+      if (winCells) {
+        gameOver = true;
+        scores[player]++;
+        updateScoreboard();
+        highlightWin(winCells);
+        playSound('win');
+        if (gameMode === 'bot') {
+          statusText.textContent = player === P1 ? '🎉 مبروك! فزت على البوت!' : '🤖 فاز البوت هذه الجولة!';
+        } else {
+          statusText.textContent = player === P1 ? '🎉 فاز اللاعب 1!' : '🎉 فاز اللاعب 2!';
+        }
+        return;
+      }
+
+      if (isBoardFull(board)) {
+        gameOver = true;
+        playSound('draw');
+        statusText.textContent = '🤝 تعادل! امتلأت اللوحة بالكامل';
+        return;
+      }
+
+      currentPlayer = player === P1 ? P2 : P1;
+      updateTurnUI();
+    }
+
+    function renderDisc(row, col, player) {
+      const index = row * COLS + col;
+      const cell = boardGrid.children[index];
+      const disc = document.createElement('div');
+      disc.className = `disc ${player === P1 ? 'p1' : 'p2'}`;
+      cell.appendChild(disc);
+    }
+
+    function highlightWin(cells) {
+      cells.forEach(([r, c]) => {
+        const index = r * COLS + c;
+        const disc = boardGrid.children[index].querySelector('.disc');
+        if (disc) disc.classList.add('win-highlight');
+      });
+    }
+
+    function updateTurnUI() {
+      cardP1.classList.toggle('active-turn', currentPlayer === P1);
+      cardP2.classList.toggle('active-turn', currentPlayer === P2);
+      if (gameMode === 'bot') {
+        statusText.textContent = currentPlayer === P1 ? 'دورك الآن! اختر عموداً' : 'دور البوت...';
+      } else {
+        statusText.textContent = currentPlayer === P1 ? 'دور اللاعب 1 (الأحمر)' : 'دور اللاعب 2 (الأزرق)';
+      }
+    }
+
+    function updateScoreboard() {
+      scoreP1.textContent = scores[1];
+      scoreP2.textContent = scores[2];
+    }
+
+    function resetRound() {
+      gameOver = false;
+      isBotThinking = false;
+      currentPlayer = P1;
+      initBoard();
+      updateTurnUI();
+    }
+
+    function resetAll() {
+      scores = { 1: 0, 2: 0 };
+      updateScoreboard();
+      resetRound();
+    }
+
+    function isBoardFull(b) {
+      return b[0].every(cell => cell !== EMPTY);
+    }
+
+    function checkWin(b, player) {
+      // Horizontal
+      for (let r = 0; r < ROWS; r++) {
+        for (let c = 0; c <= COLS - 4; c++) {
+          if (b[r][c] === player && b[r][c+1] === player && b[r][c+2] === player && b[r][c+3] === player) {
+            return [[r,c], [r,c+1], [r,c+2], [r,c+3]];
+          }
+        }
+      }
+      // Vertical
+      for (let r = 0; r <= ROWS - 4; r++) {
+        for (let c = 0; c < COLS; c++) {
+          if (b[r][c] === player && b[r+1][c] === player && b[r+2][c] === player && b[r+3][c] === player) {
+            return [[r,c], [r+1,c], [r+2,c], [r+3,c]];
+          }
+        }
+      }
+      // Diagonal down-right
+      for (let r = 0; r <= ROWS - 4; r++) {
+        for (let c = 0; c <= COLS - 4; c++) {
+          if (b[r][c] === player && b[r+1][c+1] === player && b[r+2][c+2] === player && b[r+3][c+3] === player) {
+            return [[r,c], [r+1,c+1], [r+2,c+2], [r+3,c+3]];
+          }
+        }
+      }
+      // Diagonal up-right
+      for (let r = 3; r < ROWS; r++) {
+        for (let c = 0; c <= COLS - 4; c++) {
+          if (b[r][c] === player && b[r-1][c+1] === player && b[r-2][c+2] === player && b[r-3][c+3] === player) {
+            return [[r,c], [r-1,c+1], [r-2,c+2], [r-3,c+3]];
+          }
+        }
+      }
+      return null;
+    }
+
+    // Smart AI using Minimax with Alpha-Beta Pruning
+    function getBestMoveMinimax() {
+      const validCols = [];
+      for (let c = 0; c < COLS; c++) {
+        if (board[0][c] === EMPTY) validCols.push(c);
+      }
+      // Center preference order
+      validCols.sort((a, b) => Math.abs(3 - a) - Math.abs(3 - b));
+
+      let bestScore = -Infinity;
+      let bestCol = validCols[0];
+
+      for (const col of validCols) {
+        const row = getAvailableRow(board, col);
+        board[row][col] = P2;
+        const score = minimax(board, 4, -Infinity, Infinity, false);
+        board[row][col] = EMPTY;
+        if (score > bestScore) {
+          bestScore = score;
+          bestCol = col;
+        }
+      }
+      return bestCol;
+    }
+
+    function minimax(b, depth, alpha, beta, maximizing) {
+      if (checkWin(b, P2)) return 10000 + depth;
+      if (checkWin(b, P1)) return -10000 - depth;
+      if (isBoardFull(b) || depth === 0) return evaluateBoard(b);
+
+      const validCols = [];
+      for (let c = 0; c < COLS; c++) {
+        if (b[0][c] === EMPTY) validCols.push(c);
+      }
+      validCols.sort((a, b) => Math.abs(3 - a) - Math.abs(3 - b));
+
+      if (maximizing) {
+        let maxEval = -Infinity;
+        for (const col of validCols) {
+          const row = getAvailableRow(b, col);
+          b[row][col] = P2;
+          const ev = minimax(b, depth - 1, alpha, beta, false);
+          b[row][col] = EMPTY;
+          maxEval = Math.max(maxEval, ev);
+          alpha = Math.max(alpha, ev);
+          if (beta <= alpha) break;
+        }
+        return maxEval;
+      } else {
+        let minEval = Infinity;
+        for (const col of validCols) {
+          const row = getAvailableRow(b, col);
+          b[row][col] = P1;
+          const ev = minimax(b, depth - 1, alpha, beta, true);
+          b[row][col] = EMPTY;
+          minEval = Math.min(minEval, ev);
+          beta = Math.min(beta, ev);
+          if (beta <= alpha) break;
+        }
+        return minEval;
+      }
+    }
+
+    function evaluateBoard(b) {
+      let score = 0;
+      // Center column bonus
+      for (let r = 0; r < ROWS; r++) {
+        if (b[r][3] === P2) score += 6;
+        else if (b[r][3] === P1) score -= 6;
+      }
+      return score;
+    }
+
+    initBoard();
+  </script>
+</body>
+</html>
